@@ -124,12 +124,15 @@ export class Service {
     }
 
     // Ensure defensive copy and unique records by id
-    let results = items.map((item) => JSON.parse(JSON.stringify(item)) as Item)
-    results = results.filter(
-      (item, index) =>
-        item['id'] === undefined ||
-        !results.some((other, otherIndex) => otherIndex < index && other['id'] === item['id']),
-    )
+    const seenIds = new Set<unknown>()
+    let results = items
+      .map((item) => JSON.parse(JSON.stringify(item)) as Item)
+      .filter((item) => {
+        if (item['id'] === undefined) return true
+        if (seenIds.has(item['id'])) return false
+        seenIds.add(item['id'])
+        return true
+      })
 
     // Include
     ensureArray(opts.embed).forEach((related) => {
